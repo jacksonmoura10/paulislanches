@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { CardProduct } from '../../components/CardProduct';
@@ -11,6 +11,7 @@ import {
   CategoryButton,
   CategoryMenu,
   Container,
+  Feedback,
   ProductsContainer,
 } from './styles';
 
@@ -18,6 +19,8 @@ export function Menu() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const [queryParams] = useSearchParams();
   const navigate = useNavigate();
@@ -27,36 +30,38 @@ export function Menu() {
     return categoryId || 0;
   });
 
-  useEffect(() => {
-    async function loadCategories() {
-      try {
-        const response = await api.get('/categories');
-        const newCategories = [{ id: 0, name: 'Todas' }, ...response.data];
-        setCategories(newCategories);
-      } catch (error) {
-        console.error('Erro ao carregar categorias:', error);
-      }
+  const loadMenu = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+
+    const [categoriesResult, productsResult] = await Promise.allSettled([
+      api.get('/categories'),
+      api.get('/products'),
+    ]);
+
+    if (categoriesResult.status === 'fulfilled') {
+      setCategories([{ id: 0, name: 'Todas' }, ...categoriesResult.value.data]);
     }
 
-    async function loadProducts() {
-      try {
-        const response = await api.get('/products');
-
-        const newProducts = response.data.map((product) => ({
-          ...product,
-          currencyValue: formatPrice(product.price),
-        }));
-
-        setProducts(newProducts);
-        setFilteredProducts(newProducts);
-      } catch (error) {
-        console.error('Erro ao carregar produtos:', error);
-      }
+    if (productsResult.status === 'fulfilled') {
+      const newProducts = productsResult.value.data.map((product) => ({
+        ...product,
+        currencyValue: formatPrice(product.price),
+      }));
+      setProducts(newProducts);
+      setFilteredProducts(newProducts);
     }
 
-    loadCategories();
-    loadProducts();
+    if (categoriesResult.status !== 'fulfilled' || productsResult.status !== 'fulfilled') {
+      setLoadError(true);
+    }
+
+    setLoading(false);
   }, []);
+
+  useEffect(() => {
+    loadMenu();
+  }, [loadMenu]);
 
   useEffect(() => {
     const categoryId = Number(queryParams.get('categorias'));
@@ -116,6 +121,21 @@ export function Menu() {
           </CategoryButton>
         ))}
       </CategoryMenu>
+
+      {loading && <Feedback>Carregando cardápio...</Feedback>}
+
+      {!loading && loadError && (
+        <Feedback>
+          Não foi possível carregar o cardápio.{' '}
+          <button type="button" onClick={loadMenu}>
+            Tentar novamente
+          </button>
+        </Feedback>
+      )}
+
+      {!loading && !loadError && filteredProducts.length === 0 && (
+        <Feedback>Nenhum produto encontrado nesta categoria.</Feedback>
+      )}
 
       <ProductsContainer>
         {filteredProducts.map((product) => (

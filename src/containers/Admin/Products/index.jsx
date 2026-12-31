@@ -24,6 +24,7 @@ import {
 export default function Products() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   async function loadProducts() {
     try {
@@ -31,6 +32,8 @@ export default function Products() {
       setProducts(response.data);
     } catch (error) {
       alert('Erro ao carregar produtos');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -64,7 +67,7 @@ export default function Products() {
       <HeaderActions>
         <HeaderContent>
           <h2>Produtos Cadastrados</h2>
-          <p>Total de produtos: {products.length}</p>
+          <p>{loading ? 'Carregando produtos...' : `Total de produtos: ${products.length}`}</p>
         </HeaderContent>
 
         <ActionButton onClick={() => navigate('/admin/products/new')}>

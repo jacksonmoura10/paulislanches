@@ -1,9 +1,20 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
 const CartContext = createContext({});
 
+function getStoredCart() {
+  try {
+    const clientCartData = localStorage.getItem('paulislanches:cartInfo');
+    const parsed = clientCartData ? JSON.parse(clientCartData) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    localStorage.removeItem('paulislanches:cartInfo');
+    return [];
+  }
+}
+
 export const CartProvider = ({ children }) => {
-  const [cartProducts, setCartProducts] = useState([]);
+  const [cartProducts, setCartProducts] = useState(getStoredCart);
 
   const updateLocalStorage = (products) => {
     localStorage.setItem('paulislanches:cartInfo', JSON.stringify(products));
@@ -61,14 +72,6 @@ export const CartProvider = ({ children }) => {
       deleteProduct(productId);
     }
   };
-
-  useEffect(() => {
-    const clientCartData = localStorage.getItem('paulislanches:cartInfo');
-
-    if (clientCartData) {
-      setCartProducts(JSON.parse(clientCartData));
-    }
-  }, []);
 
   return (
     <CartContext.Provider

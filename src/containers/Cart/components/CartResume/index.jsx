@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useCart } from '../../../../hooks/CartContext';
 import { api } from '../../../../services/api';
-import { Button, Container, Field, Row } from './styles';
+import { Button, Container, ErrorMessage, Field, Row } from './styles';
 
 export default function CartResume() {
   const { cartProducts, clearCart } = useCart();
@@ -9,6 +9,8 @@ export default function CartResume() {
   const [clientName, setClientName] = useState('');
   const [address, setAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
 
   const total = cartProducts.reduce((acc, product) => {
     return acc + product.price * product.quantity;
@@ -26,15 +28,24 @@ export default function CartResume() {
   }
 
   async function handleFinishOrder() {
+    if (sending) return;
+
     if (cartProducts.length === 0) {
-      alert('Seu carrinho está vazio.');
+      setError('Seu carrinho está vazio.');
       return;
     }
 
-    if (!clientName || !address || !paymentMethod) {
-      alert('Preencha nome, endereço e forma de pagamento.');
+    if (!clientName.trim() || !address.trim() || !paymentMethod) {
+      setError('Preencha nome, endereço e forma de pagamento.');
       return;
     }
+
+    setError('');
+    setSending(true);
+
+    // Abre a aba do WhatsApp ainda no clique: abrir depois do await
+    // é bloqueado pelo navegador como popup e o pedido "não finaliza".
+    const whatsappWindow = window.open('', '_blank');
 
     try {
       await api.post('/orders', {
@@ -43,8 +54,14 @@ export default function CartResume() {
           quantity: product.quantity,
         })),
       });
-    } catch (error) {
-      alert('Erro ao registrar pedido.');
+    } catch (err) {
+      if (whatsappWindow) whatsappWindow.close();
+      setSending(false);
+      setError(
+        err.response?.status === 401
+          ? 'Sua sessão expirou. Faça login novamente e tente outra vez.'
+          : 'Erro ao registrar pedido. Confira sua conexão e tente novamente.',
+      );
       return;
     }
 
@@ -61,8 +78,8 @@ Subtotal: ${formatCurrency(subtotal)}`;
     const message = `
 Olá! Gostaria de fazer um pedido.
 
-Nome: ${clientName}
-Endereço: ${address}
+Nome: ${clientName.trim()}
+Endereço: ${address.trim()}
 Pagamento: ${paymentMethod}
 
 Itens:
@@ -71,12 +88,17 @@ ${productsMessage}
 Total: ${formatCurrency(total)}
 `;
 
-    const phone = '5531999999999';
-    const encodedMessage = encodeURIComponent(message);
+    const phone = '5533999886976';
+    const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 
-    window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
+    if (whatsappWindow) {
+      whatsappWindow.location.href = whatsappUrl;
+    } else {
+      window.location.href = whatsappUrl;
+    }
 
     clearCart();
+    setSending(false);
   }
 
   return (
@@ -126,11 +148,13 @@ Total: ${formatCurrency(total)}
         </select>
       </Field>
 
-      <Button type="button" onClick={handleFinishOrder}>
-        Finalizar pelo WhatsApp
+      {error && <ErrorMessage role="alert">{error}</ErrorMessage>}
+
+      <Button type="button" onClick={handleFinishOrder} disabled={sending}>
+        {sending ? 'Enviando pedido...' : 'Finalizar pelo WhatsApp'}
       </Button>
 
-      <Button type="button" $secondary onClick={clearCart}>
+      <Button type="button" $secondary onClick={clearCart} disabled={sending}>
         Limpar Carrinho
       </Button>
     </Container>

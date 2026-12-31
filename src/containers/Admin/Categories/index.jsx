@@ -24,6 +24,7 @@ import {
 export default function Categories() {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   async function loadCategories() {
     try {
@@ -31,6 +32,8 @@ export default function Categories() {
       setCategories(response.data);
     } catch (error) {
       alert('Erro ao carregar categorias');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -57,7 +60,7 @@ export default function Categories() {
       <HeaderActions>
         <HeaderContent>
           <h2>Categorias Cadastradas</h2>
-          <p>Total de categorias: {categories.length}</p>
+          <p>{loading ? 'Carregando categorias...' : `Total de categorias: ${categories.length}`}</p>
         </HeaderContent>
 
         <ActionButton onClick={() => navigate('/admin/categories/new')}>

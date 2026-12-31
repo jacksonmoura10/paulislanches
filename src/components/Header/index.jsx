@@ -67,6 +67,14 @@ export function Header() {
             >
               Meus Pedidos
             </HeaderLink>
+            {userInfo?.admin && (
+              <>
+                <hr />
+                <HeaderLink to="/admin" $isActive={pathname.startsWith('/admin')}>
+                  Admin
+                </HeaderLink>
+              </>
+            )}
           </div>
         </Navigation>
 
@@ -78,7 +86,11 @@ export function Header() {
                 <span className="greeting">Olá, </span>
                 <span>{userInfo?.name || 'Visitante'}</span>
               </p>
-              <Logout onClick={logoutUser}>Sair</Logout>
+              {userInfo ? (
+                <Logout onClick={logoutUser}>Sair</Logout>
+              ) : (
+                <Logout onClick={() => navigate('/login')}>Entrar</Logout>
+              )}
             </div>
           </Profile>
 
@@ -104,7 +116,18 @@ export function Header() {
               <p>
                 Olá, <span>{userInfo?.name || 'Visitante'}</span>
               </p>
-              <Logout onClick={logoutUser}>Sair</Logout>
+              {userInfo ? (
+                <Logout onClick={logoutUser}>Sair</Logout>
+              ) : (
+                <Logout
+                  onClick={() => {
+                    closeMenu();
+                    navigate('/login');
+                  }}
+                >
+                  Entrar
+                </Logout>
+              )}
             </div>
           </MobileProfile>
 
@@ -127,6 +150,15 @@ export function Header() {
           >
             Meus Pedidos
           </HeaderLink>
+          {userInfo?.admin && (
+            <HeaderLink
+              to="/admin"
+              $isActive={pathname.startsWith('/admin')}
+              onClick={closeMenu}
+            >
+              Admin
+            </HeaderLink>
+          )}
         </MobileMenu>
       )}
     </Container>

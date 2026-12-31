@@ -169,3 +169,24 @@ export const CategoryButton = styled.button`
     padding: 6px 12px;
   }
 `;
+export const Feedback = styled.p`
+  color: #cbd5e1;
+  font-size: 15px;
+  font-weight: 600;
+  padding-bottom: 30px;
+  text-align: center;
+
+  button {
+    border: none;
+    background: transparent;
+    color: #22d3ee;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+`;

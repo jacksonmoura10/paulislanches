@@ -17,6 +17,7 @@ import {
 
 export default function MyOrders() {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   async function loadOrders() {
     try {
@@ -24,6 +25,8 @@ export default function MyOrders() {
       setOrders(response.data);
     } catch (error) {
       alert('Erro ao carregar pedidos');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -65,7 +68,9 @@ export default function MyOrders() {
         <Wrapper>
           <Title>Meus Pedidos</Title>
 
-          {orders.length === 0 ? (
+          {loading ? (
+            <EmptyMessage>Carregando seus pedidos...</EmptyMessage>
+          ) : orders.length === 0 ? (
             <EmptyMessage>Você ainda não fez nenhum pedido.</EmptyMessage>
           ) : (
             orders.map((order) => (

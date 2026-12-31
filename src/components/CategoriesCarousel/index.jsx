@@ -1,27 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Carousel from 'react-multi-carousel';
 import 'react-multi-carousel/lib/styles.css';
 import { useNavigate } from 'react-router-dom';
 
 import { api } from '../../services/api';
-import { CategoryButton, Container, ContainerItems, Title } from './styles';
+import { CategoryButton, Container, ContainerItems, Feedback, Title } from './styles';
 
 export function CategoriesCarousel() {
   const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    async function loadCategories() {
-      try {
-        const { data } = await api.get('/categories');
-        setCategories(data);
-      } catch (error) {
-        console.error('Erro ao carregar categorias:', error);
-      }
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data } = await api.get('/categories');
+      setCategories(data);
+    } catch (error) {
+      console.error('Erro ao carregar categorias:', error);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
     }
-
-    loadCategories();
   }, []);
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
   const responsive = {
     superLargeDesktop: {
@@ -47,6 +54,29 @@ export function CategoriesCarousel() {
       pathname: '/cardapio',
       search: `?categorias=${categoryId}`,
     });
+  }
+
+  if (loading) {
+    return (
+      <Container>
+        <Title>Categorias</Title>
+        <Feedback>Carregando categorias...</Feedback>
+      </Container>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Container>
+        <Title>Categorias</Title>
+        <Feedback>
+          Não foi possível carregar as categorias.{' '}
+          <button type="button" onClick={loadCategories}>
+            Tentar novamente
+          </button>
+        </Feedback>
+      </Container>
+    );
   }
 
   if (!categories.length) {

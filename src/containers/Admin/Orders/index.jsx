@@ -14,6 +14,7 @@ import {
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   async function loadOrders() {
     try {
@@ -21,6 +22,8 @@ export default function Orders() {
       setOrders(response.data.filter((order) => order.status !== 'Entregue'));
     } catch (error) {
       alert('Erro ao carregar pedidos');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -71,7 +74,7 @@ export default function Orders() {
     <Container>
       <h2>Pedidos</h2>
 
-      <p>Total de pedidos: {orders.length}</p>
+      <p>{loading ? 'Carregando pedidos...' : `Total de pedidos: ${orders.length}`}</p>
 
       {orders.map((order) => (
         <OrderCard key={order._id}>

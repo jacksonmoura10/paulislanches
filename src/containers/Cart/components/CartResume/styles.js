@@ -136,8 +136,24 @@ export const Button = styled.button`
     transform: translateY(0);
   }
 
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+  }
+
   @media (max-width: 420px) {
     min-height: 48px;
     font-size: 14px;
   }
+`;
+export const ErrorMessage = styled.p`
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 14px;
+  padding: 10px 12px;
 `;

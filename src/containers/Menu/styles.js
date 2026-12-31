@@ -226,3 +226,24 @@ export const ProductsContainer = styled.div`
     gap: 24px;
   }
 `;
+export const Feedback = styled.p`
+  color: #e2e8f0;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 20px 40px;
+  text-align: center;
+
+  button {
+    border: none;
+    background: transparent;
+    color: #22d3ee;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+`;

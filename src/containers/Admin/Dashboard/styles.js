@@ -70,3 +70,23 @@ export const CardNumber = styled.h1`
     font-size: 24px;
   }
 `;
+
+export const StatusMessage = styled.p`
+  color: #374151;
+  font-size: 15px;
+  margin-bottom: 16px;
+`;
+
+export const RetryButton = styled.button`
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+`;
