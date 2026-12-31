@@ -1,9 +1,26 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
 const UserContext = createContext({});
 
+const getStoredUser = () => {
+  const user = localStorage.getItem('@paulislanches:user');
+  const token = localStorage.getItem('@paulislanches:token');
+
+  if (!user || !token) {
+    return null;
+  }
+
+  try {
+    return { token, ...JSON.parse(user) };
+  } catch {
+    localStorage.removeItem('@paulislanches:user');
+    localStorage.removeItem('@paulislanches:token');
+    return null;
+  }
+};
+
 export const UserProvider = ({ children }) => {
-  const [userInfo, setUserInfo] = useState(null);
+  const [userInfo, setUserInfo] = useState(getStoredUser);
 
   const putUserData = (userData) => {
     setUserInfo(userData);
@@ -18,15 +35,6 @@ export const UserProvider = ({ children }) => {
     localStorage.removeItem('@paulislanches:user');
     localStorage.removeItem('@paulislanches:token');
   };
-
-  useEffect(() => {
-    const user = localStorage.getItem('@paulislanches:user');
-    const token = localStorage.getItem('@paulislanches:token');
-
-    if (user && token) {
-      setUserInfo({ token, ...JSON.parse(user) });
-    }
-  }, []);
 
   return (
     <UserContext.Provider value={{ userInfo, putUserData, logout }}>
